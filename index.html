@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master dos Números: Desafio das Frutas!</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            background: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 100%);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        #game-container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            border: 5px solid #FF6B6B;
+        }
+
+        h1 {
+            color: #FF6B6B;
+            font-size: 2.5rem;
+            margin-top: 0;
+            text-shadow: 2px 2px #FFE66D;
+        }
+
+        #score-board {
+            font-size: 1.5rem;
+            color: #4ECDC4;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        #display-area {
+            background-color: #F7FFF7;
+            border: 3px dashed #4ECDC4;
+            border-radius: 15px;
+            min-height: 150px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            font-size: 4rem;
+        }
+
+        .fruit {
+            animation: bounce 0.5s ease infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        #message {
+            font-size: 1.5rem;
+            height: 40px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .success { color: #4BB543; transform: scale(1.1); }
+        .error { color: #FF3333; }
+
+        #options-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .btn-option {
+            background-color: #FFE66D;
+            border: 3px solid #FF6B6B;
+            border-radius: 50%;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2F3E46;
+            cursor: pointer;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto;
+            transition: transform 0.1s, background-color 0.2s;
+            box-shadow: 0 5px #FF6B6B;
+        }
+
+        .btn-option:hover {
+            background-color: #FF6B6B;
+            color: white;
+        }
+
+        .btn-option:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px #FF6B6B;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <h1>Desafio das Frutas! 🍎</h1>
+        <div id="score-board">Pontos: <span id="score">0</span> ✨</div>
+        
+        <p style="font-size: 1.2rem; color: #555;">Quantas frutas você consegue contar abaixo?</p>
+        
+        <div id="display-area"></div>
+        <div id="message">Vamos começar! 🎉</div>
+        
+        <div id="options-container"></div>
+    </div>
+
+    <script>
+        // Lista de emojis de frutas divertidas
+        const frutas = ['🍎', '🍌', '🍓', '🍇', '🍊', '🍉', '🍍', '🥑'];
+        let numeroCorreto = 0;
+        let pontos = 0;
+
+        const displayArea = document.getElementById('display-area');
+        const optionsContainer = document.getElementById('options-container');
+        const messageDiv = document.getElementById('message');
+        const scoreSpan = document.getElementById('score');
+
+        // Função para iniciar uma nova rodada
+        function novaRodada() {
+            // Limpa a tela
+            displayArea.innerHTML = '';
+            optionsContainer.innerHTML = '';
+            messageDiv.className = '';
+            
+            // Escolhe uma fruta aleatória
+            const frutaSorteada = frutas[Math.floor(Math.random() * frutas.length)];
+            
+            // Define o número correto (de 1 a 9 para crianças pequenas)
+            numeroCorreto = Math.floor(Math.random() * 9) + 1;
+
+            // Coloca as frutas na tela
+            for (let i = 0; i < numeroCorreto; i++) {
+                const span = document.createElement('span');
+                span.className = 'fruit';
+                span.textContent = frutaSorteada;
+                // Pequena variação no tempo da animação para as frutas não pularem idênticas
+                span.style.animationDelay = `${Math.random() * 0.5}s`;
+                displayArea.appendChild(span);
+            }
+
+            // Cria os botões de opções de 1 a 9
+            for (let i = 1; i <= 9; i++) {
+                const botao = document.createElement('button');
+                botao.className = 'btn-option';
+                botao.textContent = i;
+                botao.onclick = () => verificarResposta(i);
+                optionsContainer.appendChild(botao);
+            }
+        }
+
+        // Função para checar se a criança acertou
+        function verificarResposta(numeroEscolhido) {
+            if (numeroEscolhido === numeroCorreto) {
+                pontos++;
+                scoreSpan.textContent = pontos;
+                messageDiv.textContent = "Muito bem! Você acertou! 🌟";
+                messageDiv.className = "success";
+                
+                // Toca um efeito sonoro nativo do navegador (Beep agudo de vitória)
+                tocarSom(600, "sine", 0.1);
+
+                // Espera 1.5 segundos e vai para a próxima rodada
+                setTimeout(novaRodada, 1500);
+            } else {
+                messageDiv.textContent = "Quase lá! Tente contar de novo. 🧐";
+                messageDiv.className = "error";
+                
+                // Toca um som grave indicando erro
+                tocarSom(250, "triangle", 0.2);
+            }
+        }
+
+        // Função extra: Gera sons simples usando a API de Áudio do navegador (sem precisar de arquivos externos)
+        function tocarSom(frequencia, tipo, duracao) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = tipo;
+                osc.frequency.value = frequencia;
+                
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duracao);
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                osc.start();
+                osc.stop(ctx.currentTime + duracao);
+            } catch (e) {
+                // Caso o navegador bloqueie o áudio antes da primeira interação
+                console.log("Áudio aguardando clique.");
+            }
+        }
+
+        // Inicia o jogo pela primeira vez
+        novaRodada();
+    </script>
+</body>
+</html>
